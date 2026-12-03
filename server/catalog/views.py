@@ -9,7 +9,8 @@ from .serializers import CategorySerializer, ProductSerializer
 
 
 class IsStaffOrReadOnly(permissions.BasePermission):
-    """Anyone can read the catalog; only the store staff (is_staff) can change it."""
+    """Anyone can read the catalog (no token needed); only the store staff (is_staff) can change it.
+    A customer with a valid token but without is_staff gets 403."""
 
     def has_permission(self, request, view):
         return request.method in permissions.SAFE_METHODS or bool(request.user and request.user.is_staff)

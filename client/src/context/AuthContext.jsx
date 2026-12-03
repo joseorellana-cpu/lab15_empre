@@ -1,67 +1,46 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { setAuthToken, setUnauthorizedHandler } from "../services/apiClient";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { hasTokens } from "../services/apiClient";
 import authService from "../services/authService";
 
-const STORAGE_KEY = "tienda.session";
+const USER_KEY = "tienda.user";
 const AuthContext = createContext(null);
 
-function readSession() {
+// The context keeps only WHO is inside (to show the name and decide screens). The tokens live in apiClient.
+function readUser() {
   try {
-    const session = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-    return session?.token && session?.user ? session : null;
+    const user = JSON.parse(window.localStorage.getItem(USER_KEY));
+    return user && hasTokens() ? user : null;
   } catch {
     return null;
   }
 }
 
-// The identity of the person: lives in the application state AND in the browser (it survives a reload).
-// It is asked to the server only at login; after that every screen reads it from here.
-export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() => {
-    const saved = readSession();
-    setAuthToken(saved?.token ?? null); // before the first request of any screen
-    return saved;
-  });
+function saveUser(user) {
+  try {
+    if (user) window.localStorage.setItem(USER_KEY, JSON.stringify(user));
+    else window.localStorage.removeItem(USER_KEY);
+  } catch {
+    // storage blocked
+  }
+}
 
-  const save = useCallback((next) => {
-    setAuthToken(next?.token ?? null);
-    setSession(next);
-    try {
-      if (next) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      else window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // storage blocked: the session still works until the tab is closed
-    }
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(readUser);
+
+  const login = useCallback(async (username, password) => {
+    const next = await authService.login(username, password);
+    saveUser(next);
+    setUser(next);
+    return next;
   }, []);
 
-  const login = useCallback(
-    async (username, password) => {
-      const { token, user } = await authService.login(username, password);
-      save({ token, user });
-      return user;
-    },
-    [save]
-  );
+  const logout = useCallback(() => {
+    authService.logout();
+    saveUser(null);
+    setUser(null);
+  }, []);
 
-  const logout = useCallback(async () => {
-    try {
-      await authService.logout();
-    } catch {
-      // even if the server is down, the session ends here
-    }
-    save(null);
-  }, [save]);
-
-  // A token the server no longer accepts (deleted or expired) ends the session.
-  useEffect(() => {
-    setUnauthorizedHandler(() => save(null));
-    return () => setUnauthorizedHandler(null);
-  }, [save]);
-
-  const value = useMemo(
-    () => ({ user: session?.user ?? null, token: session?.token ?? null, isAuthenticated: Boolean(session), login, logout }),
-    [session, login, logout]
-  );
+  const value = useMemo(() => ({ user, isAuthenticated: Boolean(user), login, logout }), [user, login, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

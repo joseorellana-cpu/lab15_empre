@@ -41,6 +41,9 @@ class OrderLineInputSerializer(serializers.Serializer):
 
 
 class OrderCreateSerializer(serializers.Serializer):
+    """Only `items` is read. Any `total` or `unit_price` the client sends is ignored: the server recalculates
+    with the prices of the database (step 8)."""
+
     items = OrderLineInputSerializer(many=True)
 
     def validate_items(self, items):

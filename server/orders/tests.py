@@ -69,3 +69,29 @@ class OrderApiTests(APITestCase):
         self.assertEqual(len(mine), 1)
         other_id = Order.objects.get(user=self.beto).id
         self.assertEqual(self.client.get(f"/api/orders/{other_id}/").status_code, status.HTTP_404_NOT_FOUND)
+
+
+class OrderSecurityTests(APITestCase):
+    """Step 8 (total computed by the server) and step 9 (no access to another user's order)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        User = get_user_model()
+        cls.ana = User.objects.create_user("ana", password="x")
+        cls.beto = User.objects.create_user("beto", password="x")
+        cat = Category.objects.create(name="Hogar")
+        cls.cup = Product.objects.create(category=cat, name="Taza", price=Decimal("45.00"), stock=10)
+
+    def test_a_manipulated_total_and_price_are_ignored(self):
+        self.client.force_authenticate(self.ana)
+        payload = {"total": "0.01", "items": [{"product_id": self.cup.id, "quantity": 2, "unit_price": "0.01"}]}
+        response = self.client.post("/api/orders/", payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.json()["total"], "90.00")
+        self.assertEqual(Order.objects.get().total, Decimal("90.00"))
+
+    def test_another_users_order_answers_404(self):
+        self.client.force_authenticate(self.beto)
+        beto_order = self.client.post("/api/orders/", {"items": [{"product_id": self.cup.id, "quantity": 1}]}, format="json").json()["id"]
+        self.client.force_authenticate(self.ana)
+        self.assertEqual(self.client.get(f"/api/orders/{beto_order}/").status_code, status.HTTP_404_NOT_FOUND)

@@ -1,9 +1,9 @@
 from django.urls import path
 
-from .views import LoginView, LogoutView, MeView
+from .views import LoginView, MeView, RefreshView
 
 urlpatterns = [
-    path("auth/login/", LoginView.as_view(), name="login"),
+    path("auth/token/", LoginView.as_view(), name="token_obtain"),
+    path("auth/token/refresh/", RefreshView.as_view(), name="token_refresh"),
     path("auth/me/", MeView.as_view(), name="me"),
-    path("auth/logout/", LogoutView.as_view(), name="logout"),
 ]

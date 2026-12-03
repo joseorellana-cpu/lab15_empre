@@ -8,6 +8,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const next = searchParams.get("next") || "/";
+  const expired = searchParams.get("sesion") === "expirada";
 
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState(null);
@@ -42,7 +43,12 @@ export default function LoginPage() {
   return (
     <div className="card form-card">
       <h1>Ingresar</h1>
-      {next !== "/" && <p className="muted">Ingresa para continuar.</p>}
+      {expired && (
+        <div className="error-box" role="status">
+          Tu sesión venció. Vuelve a ingresar para continuar.
+        </div>
+      )}
+      {!expired && next !== "/" && <p className="muted">Ingresa para continuar.</p>}
       {error && (
         <div className="error-box" role="alert">
           {error}

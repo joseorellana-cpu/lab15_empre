@@ -1,6 +1,7 @@
-"""Serializers of the identity: the user the client shows and the credentials it sends to log in."""
-from django.contrib.auth import authenticate, get_user_model
+"""Serializers of the identity: the user the client shows and the JWT pair answered at login."""
+from django.contrib.auth import get_user_model
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -10,18 +11,12 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class LoginSerializer(serializers.Serializer):
-    username = serializers.CharField(error_messages={"blank": "Escribe tu usuario.", "required": "Escribe tu usuario."})
-    password = serializers.CharField(
-        trim_whitespace=False,
-        write_only=True,
-        error_messages={"blank": "Escribe tu contraseña.", "required": "Escribe tu contraseña."},
-    )
+class LoginSerializer(TokenObtainPairSerializer):
+    """Validates against Django's authentication (simplejwt) and adds the identity to {access, refresh}."""
+
+    default_error_messages = {"no_active_account": "Usuario o contraseña incorrectos."}
 
     def validate(self, attrs):
-        # Django's authentication system decides: the same rules as the admin (active user, hashed password).
-        user = authenticate(request=self.context.get("request"), username=attrs["username"], password=attrs["password"])
-        if user is None:
-            raise serializers.ValidationError({"detail": "Usuario o contraseña incorrectos."}, code="authorization")
-        attrs["user"] = user
-        return attrs
+        data = super().validate(attrs)
+        data["user"] = UserSerializer(self.user).data
+        return data

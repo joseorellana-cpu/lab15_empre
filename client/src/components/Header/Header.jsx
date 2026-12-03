@@ -8,8 +8,8 @@ export default function Header() {
   const { count } = useCart();
   const navigate = useNavigate();
 
-  async function handleLogout() {
-    await logout();
+  function handleLogout() {
+    logout();
     navigate("/");
   }
 

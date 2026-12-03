@@ -1,13 +1,17 @@
-// Login, identity and logout against /api/auth/.
-import apiClient from "./apiClient";
+// Login and identity against /api/auth/. The tokens go straight to apiClient (setTokens): nobody else sees them.
+import apiClient, { clearTokens, setTokens } from "./apiClient";
 
 const authService = {
-  /** POST /auth/login/ {username, password} -> { token, user } */
-  login: (username, password) => apiClient.post("/auth/login/", { username, password }).then((r) => r.data),
-  /** GET /auth/me/ -> the user behind the current token */
+  /** POST /auth/token/ {username, password} -> stores {access, refresh} and returns the user */
+  login: async (username, password) => {
+    const { data } = await apiClient.post("/auth/token/", { username, password });
+    setTokens({ access: data.access, refresh: data.refresh });
+    return data.user;
+  },
+  /** GET /auth/me/ -> the user behind the current access token */
   me: () => apiClient.get("/auth/me/").then((r) => r.data),
-  /** POST /auth/logout/ -> the token stops working on the server */
-  logout: () => apiClient.post("/auth/logout/").then(() => undefined),
+  /** With JWT the server keeps no session: logging out is forgetting the tokens. */
+  logout: () => clearTokens(),
 };
 
 export default authService;
