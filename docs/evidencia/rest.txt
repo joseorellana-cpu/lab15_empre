@@ -1,31 +1,47 @@
-$ POST /api/auth/login/ (contraseña incorrecta)
+$ POST /api/auth/token/ (credenciales incorrectas)
 > {"username":"cliente1","password":"<incorrecta>"}
-< 400 {"detail":["Usuario o contraseña incorrectos."]}
+< 401 {"detail":"Usuario o contraseña incorrectos."}
 
-$ POST /api/auth/login/ (campos vacíos)
-> {"username":"","password":""}
-< 400 {"username":["Escribe tu usuario."],"password":["Escribe tu contraseña."]}
+$ POST /api/auth/token/ (credenciales acordadas)
+> {"username":"cliente1","password":"<la acordada>"}
+< 200 {"refresh":"<jwt>","access":"<jwt>","user":{"id":2,"username":"cliente1","first_name":"Ana","last_name":"","email":"","is_staff":false}}
 
-$ POST /api/auth/login/ (credenciales correctas)
-> {"username":"cliente2","password":"<la acordada>"}
-< 200 {"token":"<40 caracteres hex>","user":{"id":3,"username":"cliente2","first_name":"Beto","last_name":"","email":"","is_staff":false}}
+$ POST /api/auth/token/refresh/
+> {"refresh":"<jwt>"}
+< 200 {"access":"<jwt>"}
 
 $ GET /api/orders/ sin token
 > (sin cabecera Authorization)
 < 401 {"detail":"Las credenciales de autenticación no se proveyeron."}
 
-$ GET /api/auth/me/ con token
-> Authorization: Token <token>
-< 200 {"id":3,"username":"cliente2","first_name":"Beto","last_name":"","email":"","is_staff":false}
+$ GET /api/orders/ con token
+> Authorization: Bearer <access>
+< 200 [{"id":1,"created_at":"2026-11-27T23:50:41.367578-05:00","status":"pending","status_display":"Pendiente de pago","total":"483.00","items":[{"id":1,"product":{"id":2,"name":"Teclado mecánico"},"quantity":2,"unit_price":"219.00","subtotal":"438.00"},{"id":2,"product":{"id":6,"name":"Set de tazas de cerámica"},"quantity":1,"unit_price":"45.00","subtotal":"45.00"}]}]
 
-$ POST /api/orders/ (Beto, primera orden de la última unidad)
-> {"items":[{"product_id":9,"quantity":1}]}  stock antes: 1
-< 201 {"id":2,"created_at":"2026-11-27T23:50:43.731830-05:00","status":"pending","status_display":"Pendiente de pago","total":"110.00","items":[{"id":3,"product":{"id":9,"name":"Patrones de diseño"},"quantity":1,"unit_price":"110.00","subtotal":"110.00"}]}
+$ GET /api/products/ sin token (catálogo público)
+> (sin cabecera)
+< 200 "[… 9 productos …]"
 
-$ POST /api/orders/ (Beto, segunda orden seguida del mismo producto)
-> {"items":[{"product_id":9,"quantity":1}]}
-< 400 {"detail":"No hay stock suficiente de «Patrones de diseño»: quedan 0 y pediste 1."}
+$ POST /api/products/ sin token
+> {"name":"Producto de prueba","price":"1.00","stock":1,"category_id":1}
+< 401 {"detail":"Las credenciales de autenticación no se proveyeron."}
 
-$ GET /api/orders/ (Beto: solo sus pedidos)
-> Authorization: Token <token de Beto>
-< 200 [{"id":2,"created_at":"2026-11-27T23:50:43.731830-05:00","status":"pending","status_display":"Pendiente de pago","total":"110.00","items":[{"id":3,"product":{"id":9,"name":"Patrones de diseño"},"quantity":1,"unit_price":"110.00","subtotal":"110.00"}]}]
+$ POST /api/products/ con token de cliente (sin is_staff)
+> Authorization: Bearer <access de cliente1>
+< 403 {"detail":"Usted no tiene permiso para realizar esta acción."}
+
+$ POST /api/orders/ con total manipulado (precio real S/ 45.00)
+> {"total":"0.01","items":[{"product_id":6,"quantity":2,"unit_price":"0.01"}]}
+< 201 {"id":3,"created_at":"2026-12-02T23:56:36.188151-05:00","status":"pending","status_display":"Pendiente de pago","total":"90.00","items":[{"id":4,"product":{"id":6,"name":"Set de tazas de cerámica"},"quantity":2,"unit_price":"45.00","subtotal":"90.00"}]}
+
+$ POST /api/orders/ (pedido de cliente2)
+> {"items":[{"product_id":6,"quantity":1}]}
+< 201 {"id":4,"created_at":"2026-12-02T23:56:36.200304-05:00","status":"pending","status_display":"Pendiente de pago","total":"45.00","items":[{"id":5,"product":{"id":6,"name":"Set de tazas de cerámica"},"quantity":1,"unit_price":"45.00","subtotal":"45.00"}]}
+
+$ GET /api/orders/4/ con el token de cliente1 (pedido ajeno)
+> Authorization: Bearer <access de cliente1>
+< 404 {"detail":"No Order matches the given query."}
+
+$ GET /api/orders/4/ con el token de cliente2 (su dueño)
+> Authorization: Bearer <access de cliente2>
+< 200 {"id":4,"created_at":"2026-12-02T23:56:36.200304-05:00","status":"pending","status_display":"Pendiente de pago","total":"45.00","items":[{"id":5,"product":{"id":6,"name":"Set de tazas de cerámica"},"quantity":1,"unit_price":"45.00","subtotal":"45.00"}]}

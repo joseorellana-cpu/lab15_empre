@@ -1,8 +1,8 @@
 Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
-Found 19 test(s).
+Found 24 test(s).
 Operations to perform:
-  Synchronize unmigrated apps: corsheaders, messages, rest_framework, staticfiles
-  Apply all migrations: admin, auth, authtoken, catalog, contenttypes, orders, productos, sessions
+  Synchronize unmigrated apps: corsheaders, messages, rest_framework, rest_framework_simplejwt, staticfiles
+  Apply all migrations: admin, auth, catalog, contenttypes, orders, productos, sessions
 Synchronizing apps without migrations:
   Creating tables...
     Running deferred SQL...
@@ -24,23 +24,24 @@ Running migrations:
   Applying auth.0010_alter_group_name_max_length... OK
   Applying auth.0011_update_proxy_permissions... OK
   Applying auth.0012_alter_user_first_name_max_length... OK
-  Applying authtoken.0001_initial... OK
-  Applying authtoken.0002_auto_20160226_1747... OK
-  Applying authtoken.0003_tokenproxy... OK
-  Applying authtoken.0004_alter_tokenproxy_options... OK
   Applying catalog.0001_initial... OK
   Applying catalog.0002_alter_category_description_alter_category_name_and_more... OK
   Applying orders.0001_initial... OK
   Applying productos.0001_initial... OK
   Applying sessions.0001_initial... OK
 System check identified no issues (0 silenced).
-test_empty_fields_are_reported (accounts.tests.LoginTests.test_empty_fields_are_reported) ... Bad Request: /api/auth/login/
+test_an_expired_access_token_is_rejected (accounts.tests.JwtTests.test_an_expired_access_token_is_rejected) ... Unauthorized: /api/orders/
 ok
-test_login_returns_identity_and_token (accounts.tests.LoginTests.test_login_returns_identity_and_token) ... ok
-test_me_needs_the_token_and_logout_invalidates_it (accounts.tests.LoginTests.test_me_needs_the_token_and_logout_invalidates_it) ... Unauthorized: /api/auth/me/
-Unauthorized: /api/auth/me/
+test_an_invalid_refresh_token_is_rejected (accounts.tests.JwtTests.test_an_invalid_refresh_token_is_rejected) ... Unauthorized: /api/auth/token/refresh/
 ok
-test_wrong_password_is_rejected_without_saying_which_part_failed (accounts.tests.LoginTests.test_wrong_password_is_rejected_without_saying_which_part_failed) ... Bad Request: /api/auth/login/
+test_catalog_is_public_but_writes_are_staff_only (accounts.tests.JwtTests.test_catalog_is_public_but_writes_are_staff_only) ... Unauthorized: /api/products/
+Forbidden: /api/products/
+ok
+test_login_returns_access_refresh_and_identity (accounts.tests.JwtTests.test_login_returns_access_refresh_and_identity) ... ok
+test_orders_without_and_with_bearer (accounts.tests.JwtTests.test_orders_without_and_with_bearer) ... Unauthorized: /api/orders/
+ok
+test_refresh_gives_a_new_access_token (accounts.tests.JwtTests.test_refresh_gives_a_new_access_token) ... ok
+test_wrong_credentials_are_rejected (accounts.tests.JwtTests.test_wrong_credentials_are_rejected) ... Unauthorized: /api/auth/token/
 ok
 test_a_category_with_products_cannot_be_deleted (catalog.tests.CatalogApiTests.test_a_category_with_products_cannot_be_deleted) ... Conflict: /api/categories/2/
 ok
@@ -68,9 +69,12 @@ test_validation_of_lines (orders.tests.OrderApiTests.test_validation_of_lines) .
 Bad Request: /api/orders/
 Bad Request: /api/orders/
 ok
+test_a_manipulated_total_and_price_are_ignored (orders.tests.OrderSecurityTests.test_a_manipulated_total_and_price_are_ignored) ... ok
+test_another_users_order_answers_404 (orders.tests.OrderSecurityTests.test_another_users_order_answers_404) ... Not Found: /api/orders/1/
+ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 2.592s
+Ran 24 tests in 6.613s
 
 OK
 Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

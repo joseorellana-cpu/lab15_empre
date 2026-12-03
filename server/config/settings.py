@@ -107,6 +107,10 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Brute force on the login: at most LOGIN_RATE attempts per client IP (429 after that).
+    "DEFAULT_THROTTLE_RATES": {
+        "login": os.getenv("LOGIN_RATE", "20/minute"),
+    },
     "DEFAULT_RENDERER_CLASSES": [
         "rest_framework.renderers.JSONRenderer",
     ],

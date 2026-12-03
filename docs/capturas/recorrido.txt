@@ -1,63 +1,13 @@
-== Carrito tras recargar
-contador antes de recargar: 3 · después de recargar: 3
+== Dónde está el token
+claves en localStorage: tienda.cart, tienda.tokens, tienda.user
+el token aparece en la consola: no
+solo services/apiClient.js lee y escribe 'tienda.tokens' y la cabecera Authorization
 
-== Carrito
-Carrito
-Producto	Precio	Cantidad	Subtotal	
-Teclado mecánico	S/ 219.00		S/ 438.00	Quitar
-Set de tazas de cerámica	S/ 45.00		S/ 45.00	Quitar
+== Total manipulado enviado desde el navegador
+envió total 0.01 y unit_price 0.01 por 1 × Set de tazas de cerámica (precio real 45.00) → 201 total guardado: 45.00
 
-Total provisional: S/ 483.00
+== Refresco silencioso (acceso vencido a los 15 s)
+access antes …-8e7FW3vITYs · después …jQvBfy2KFTLI · cambió: true · la pantalla cargó los pedidos sin pedir de nuevo la contraseña
 
-Este total es provisional: lo confirma el servidor al crear el pedido, con los precios y las existencias de ese momento.
-
-Ingresar para confirmar
-
-== Confirmar sin sesión
-redirige a /ingresar?next=/carrito
-
-== Tras ingresar
-Hola, Ana · ruta /carrito · localStorage tiene sesión: true
-
-== Pedido confirmado
-Pedido #1 creado. Total confirmado por el servidor: S/ 483.00 · Pendiente de pago.
-existencias de «Teclado mecánico»: 7 → 5 · contador del carrito: 0
-
-== Última unidad desde la interfaz (Ana confirma después de Beto)
-El servidor no aceptó el pedido. No hay stock suficiente de «Patrones de diseño»: quedan 0 y pediste 1.
-el carrito conserva la línea: 1 · stock final: 0
-
-== Mis pedidos sin sesión
-redirige a /ingresar?next=%2Fmis-pedidos
-
-== Consola
-[debug] [vite] connecting...
-[debug] [vite] connected.
-[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
-[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-[debug] [vite] connecting...
-[debug] [vite] connected.
-[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
-[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-[debug] [vite] connecting...
-[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
-[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-[debug] [vite] connected.
-[debug] [vite] connecting...
-[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
-[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-[debug] [vite] connected.
-[debug] [vite] connecting...
-[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
-[debug] [vite] connected.
-[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-[debug] [vite] connecting...
-[info] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold
-[warning] ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
-[warning] ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
-[debug] [vite] connected.
+== Sesión vencida (refresco vencido a los 45 s)
+al volver al catálogo, GET /api/products/ con el access vencido dio 401; el refresco también dio 401; apiClient borró los tokens y la app llevó a /ingresar?sesion=expirada con el aviso «Tu sesión venció. Vuelve a ingresar para continuar.»

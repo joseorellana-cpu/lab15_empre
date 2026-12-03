@@ -1,8 +1,19 @@
-# Laboratorio 14 – Componentes de una aplicación de comercio electrónico
+# Laboratorio 15 – Seguridad en una aplicación de comercio electrónico
 
 Proyecto acumulativo del curso **Desarrollo de Aplicaciones Empresariales** (Tecsup, 4-C24-A). Parte de la tienda de la
 semana 13 (catálogo con categorías y productos) y le añade **pedidos**, **ingreso con token**, **carrito** compartido y
 la pantalla **mis pedidos**.
+
+## Novedades de la semana 15 (seguridad)
+
+| Pieza | Dónde vive | Qué hace |
+|---|---|---|
+| JWT | `server/config/settings.py`, `server/accounts/` | `POST /api/auth/token/` → `{access, refresh, user}`; `POST /api/auth/token/refresh/` → `{access}`. Cabecera `Authorization: Bearer <access>`. Vida configurable (`JWT_ACCESS_SECONDS`, `JWT_REFRESH_SECONDS`). |
+| Permisos | `settings.py`, `catalog/views.py`, `orders/views.py` | `IsAuthenticated` por defecto; catálogo público para leer y solo `is_staff` para escribir; pedidos con token y solo los propios. |
+| Token en el cliente | `client/src/services/apiClient.js` | Único lugar que guarda los tokens; el interceptor añade `Bearer`, refresca ante un 401 y, si no puede, cierra la sesión y lleva al ingreso. |
+| Secretos | `server/.env`, `client/.env` | `DJANGO_SECRET_KEY` obligatoria con `DEBUG=false`; en React solo `VITE_API_URL`. |
+| Fuerza bruta | `accounts/views.py` | `LOGIN_RATE` intentos de ingreso por minuto (429 al pasarse). |
+| Auditoría | `docs/auditoria.md` | Hallazgos, correcciones y pendientes. |
 
 ## Novedades de la semana 14
 
@@ -89,16 +100,16 @@ Cliente en `http://localhost:5173/`. CORS solo admite ese origen (`CORS_ALLOWED_
 | GET | `/api/products/?category={id}` | Productos de una categoría |
 | POST | `/api/products/` | Crear producto (JSON o multipart con imagen) |
 | GET/PATCH/PUT/DELETE | `/api/products/{id}/` | Detalle, modificar, borrar |
-| POST | `/api/auth/login/` | Ingreso: `{username, password}` → `{token, user}` |
+| POST | `/api/auth/token/` | Ingreso: `{username, password}` → `{access, refresh, user}` |
+| POST | `/api/auth/token/refresh/` | `{refresh}` → `{access}` |
 | GET | `/api/auth/me/` | Identidad del token (401 sin token) |
-| POST | `/api/auth/logout/` | Invalida el token |
 | GET | `/api/orders/` | Mis pedidos (requiere token) |
 | POST | `/api/orders/` | Crear pedido `{items:[{product_id, quantity}]}` (requiere token) |
 | GET | `/api/health/` | Comprobación de vida |
 
 ## Verificación
 ```bash
-cd server && python manage.py test             # 19 pruebas: catálogo, ingreso y pedidos
+cd server && python manage.py test             # 24 pruebas: catálogo, JWT, permisos y pedidos
 cd client && npm run build
 ```
 

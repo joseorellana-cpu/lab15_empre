@@ -1,0 +1,6 @@
+## 22 intentos de ingreso con contraseña incorrecta (LOGIN_RATE=20/minute)
+intento 1: 401 {"detail":"Usuario o contraseña incorrectos."}
+intento 19: 401 {"detail":"Usuario o contraseña incorrectos."}
+intento 20: 401 {"detail":"Usuario o contraseña incorrectos."}
+intento 21: 429 {"detail":"Solicitud fue regulada (throttled). Expected available in 45 seconds."}
+intento 22: 429 {"detail":"Solicitud fue regulada (throttled). Expected available in 45 seconds."}
